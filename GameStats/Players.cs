@@ -4,28 +4,6 @@ using System.Text;
 
 namespace GameStats;
 
-public class Person
-{
-    public int Id { get; }
-    public string Username { get; }
-
-    public Person(int id, string username)
-    {
-        if (id <= 0 || string.IsNullOrWhiteSpace(username) || username.Contains(','))
-        {
-            throw new ArgumentException("ID must be above 0 and username cannot be empty or have commas.");
-        }
-
-        Id = id;
-        Username = username;
-    }
-
-    public virtual string Describe()
-    {
-        return Id + ": " + Username;
-    }
-}
-
 public class Player : Person
 {
     public double HoursPlayed { get; private set; }
@@ -40,16 +18,10 @@ public class Player : Person
     {
         if (!double.IsFinite(hours) || hours < 0 || score < 0)
         {
-            throw new ArgumentException("Hours and score must be normal positive numbers or zero.");
+            throw new ArgumentException("Hours and score must be zero or more.");
         }
-
         HoursPlayed = HoursPlayed + hours;
-
-        // only keep the score if it's a new best
-        if (score > HighScore)
-        {
-            HighScore = score;
-        }
+        if (score > HighScore) HighScore = score;
     }
 
     public override string Describe()
