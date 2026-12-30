@@ -1,13 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using System.Text.Json;
+
 
 namespace GameStats;
 
 public class PlayerManager
 {
     private List<Player> players = new List<Player>();
+    private JsonStorage storage = new JsonStorage();
 
     public List<Player> GetAll()
     {
@@ -70,34 +71,25 @@ public class PlayerManager
 
     public void Save(string path)
     {
-        string json = JsonSerializer.Serialize(players);
-        File.WriteAllText(path, json);
+        storage.Write(path, players);
     }
 
     public string Load(string path)
     {
-        if (!File.Exists(path))
-        {
-            return "No save file yet.";
-        }
+        if (!File.Exists(path)) return "No save file yet.";
 
         try
         {
-            string json = File.ReadAllText(path);
-            List<Player> loaded = JsonSerializer.Deserialize<List<Player>>(json)!;
-
+            List<Player> loaded = storage.Read(path);
             players.Clear();
-            foreach (Player p in loaded)
-            {
-                Add(p);
-            }
+            foreach (Player p in loaded) Add(p);
             return "Players loaded.";
         }
         catch (Exception ex)
         {
             players.Clear();
-            File.Copy(path, path + ".bak", true); // backup so we don't lose it
+            File.Copy(path, path + ".bak", true);
             return "Could not load the save file: " + ex.Message;
         }
     }
-}
+    }
